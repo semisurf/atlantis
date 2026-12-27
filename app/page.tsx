@@ -1,5 +1,13 @@
-import { redirect } from "next/navigation";
+import { AppLayout } from "@/components/app";
+import { Cta, Faq, Hero, HowItWorks } from "@/components/pages/app/home";
 
 export default function Home() {
-  redirect("/console/home");
+  return (
+    <AppLayout>
+      <Hero />
+      <HowItWorks />
+      <Faq />
+      <Cta />
+    </AppLayout>
+  );
 }
