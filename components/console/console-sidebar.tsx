@@ -1,15 +1,45 @@
+"use client";
+
 import Link from "next/link";
+import { usePathname } from "next/navigation";
+import {
+  Compass,
+  Home,
+  Library,
+  LayoutGrid,
+  Settings,
+  type LucideIcon,
+} from "lucide-react";
+import { cn } from "@/lib/utils";
+
+const items: { href: string; label: string; icon: LucideIcon }[] = [
+  { href: "/console/home", label: "Home", icon: Home },
+  { href: "/console/spaces", label: "Spaces", icon: LayoutGrid },
+  { href: "/console/library", label: "Library", icon: Library },
+  { href: "/console/discover", label: "Discover", icon: Compass },
+  { href: "/console/settings", label: "Settings", icon: Settings },
+];
 
 export function ConsoleSidebar() {
+  const pathname = usePathname();
+
   return (
     <aside className="hidden w-60 shrink-0 border-r md:block">
       <nav className="flex flex-col gap-1 p-4 text-sm">
-        <Link
-          href="/console"
-          className="rounded-md px-3 py-2 hover:bg-muted"
-        >
-          Overview
-        </Link>
+        {items.map(({ href, label, icon: Icon }) => (
+          <Link
+            key={href}
+            href={href}
+            aria-current={pathname === href ? "page" : undefined}
+            className={cn(
+              "flex items-center gap-2 rounded-md px-3 py-2 hover:bg-muted",
+              pathname === href && "bg-muted font-medium",
+            )}
+          >
+            <Icon className="size-4" />
+            {label}
+          </Link>
+        ))}
       </nav>
     </aside>
   );
