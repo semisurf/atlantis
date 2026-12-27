@@ -527,11 +527,6 @@ export function ChatSession({ chatId }: { chatId?: string }) {
 
     if (!chatIdRef.current) {
       chatIdRef.current = crypto.randomUUID()
-      window.history.replaceState(
-        null,
-        "",
-        `/console/chat/${chatIdRef.current}`
-      )
     }
 
     const history: Message[] = [
@@ -554,7 +549,7 @@ export function ChatSession({ chatId }: { chatId?: string }) {
   return (
     <div
       ref={boxRef}
-      className="-mb-4 flex min-h-[calc(100vh-1rem)] flex-col rounded-t-xl border border-b-0 bg-white"
+      className="-mb-4 flex min-h-[calc(100vh-1rem)] flex-col rounded-t-xl border border-b-0 bg-card"
     >
       <Chat
         className="flex-1"
