@@ -39,6 +39,7 @@ interface ChatPropsBase {
   transcribeAudio?: (blob: Blob) => Promise<string>
   welcome?: React.ReactNode
   notice?: React.ReactNode
+  footer?: React.ReactNode
 }
 
 interface ChatPropsWithoutSuggestions extends ChatPropsBase {
@@ -68,6 +69,7 @@ export function Chat({
   transcribeAudio,
   welcome,
   notice,
+  footer,
 }: ChatProps) {
   const lastMessage = messages.at(-1)
   const isEmpty = messages.length === 0
@@ -198,63 +200,61 @@ export function Chat({
     [onRateResponse]
   )
 
+  const inputBlock = (
+    <div className="flex w-full flex-col gap-2">
+      {notice}
+      <ChatForm
+        isPending={isGenerating || isTyping}
+        handleSubmit={handleSubmit}
+      >
+        {({ files, setFiles }) => (
+          <MessageInput
+            value={input}
+            onChange={handleInputChange}
+            allowAttachments
+            files={files}
+            setFiles={setFiles}
+            stop={handleStop}
+            isGenerating={isGenerating}
+            transcribeAudio={transcribeAudio}
+          />
+        )}
+      </ChatForm>
+      {footer}
+    </div>
+  )
+
   return (
     <ChatContainer className={className}>
-      {isEmpty && (welcome || (append && suggestions)) ? (
-        <div className="mx-auto flex min-h-0 w-full max-w-3xl flex-col justify-center gap-6 overflow-y-auto px-4 sm:px-8">
+      {isEmpty ? (
+        <div className="m-auto flex w-full max-w-3xl flex-col gap-6 px-4 sm:px-8">
           {welcome}
           {append && suggestions ? (
             <PromptSuggestions
-              label="Try these prompts ✨"
+              label="Try these prompts"
               append={append}
               suggestions={suggestions}
             />
           ) : null}
+          {inputBlock}
         </div>
-      ) : null}
-
-      {messages.length > 0 ? (
-        <ChatMessages messages={messages}>
-          <MessageList
-            messages={messages}
-            isTyping={isTyping}
-            messageOptions={messageOptions}
-          />
-        </ChatMessages>
-      ) : null}
-
-      {/* Pinned to the bottom of the window. It draws the box's rounded
-          bottom edge and the 1rem console gap below it, so the input stays
-          in one place while the page scrolls. */}
-      <div className="sticky bottom-0 -mx-px mt-auto bg-stone-100">
-        <div className="rounded-b-xl border-x border-b bg-background">
-          <div className="mx-auto flex w-full max-w-3xl flex-col gap-2 px-4 pt-2 pb-6 sm:px-8">
-            {notice}
-            <ChatForm
-              isPending={isGenerating || isTyping}
-              handleSubmit={handleSubmit}
-            >
-              {({ files, setFiles }) => (
-                <MessageInput
-                  value={input}
-                  onChange={handleInputChange}
-                  allowAttachments
-                  files={files}
-                  setFiles={setFiles}
-                  stop={handleStop}
-                  isGenerating={isGenerating}
-                  transcribeAudio={transcribeAudio}
-                />
-              )}
-            </ChatForm>
+      ) : (
+        <>
+          <ChatMessages messages={messages}>
+            <MessageList
+              messages={messages}
+              isTyping={isTyping}
+              messageOptions={messageOptions}
+            />
+          </ChatMessages>
+          <div className="mx-auto w-full max-w-3xl px-4 pt-2 pb-2 sm:px-8">
+            {inputBlock}
           </div>
-        </div>
-        <div className="h-4" />
-      </div>
+        </>
+      )}
     </ChatContainer>
   )
-}
-Chat.displayName = "Chat"
+}Chat.displayName = "Chat"
 
 export function ChatMessages({
   messages,
@@ -272,7 +272,7 @@ export function ChatMessages({
 
   return (
     <div
-      className="grid grid-cols-1 overflow-y-auto pb-4"
+      className="grid min-h-0 flex-1 grid-cols-1 overflow-y-auto pb-4"
       ref={containerRef}
       onScroll={handleScroll}
       onTouchStart={handleTouchStart}
@@ -306,7 +306,7 @@ export const ChatContainer = forwardRef<
   return (
     <div
       ref={ref}
-      className={cn("grid max-h-full w-full grid-rows-[1fr_auto]", className)}
+      className={cn("flex min-h-0 w-full flex-col", className)}
       {...props}
     />
   )
@@ -424,43 +424,23 @@ function replyErrorFor(status: number): ReplyError {
   )
 }
 
-export function ChatSession({ chatId }: { chatId?: string }) {
+export function ChatSession({
+  chatId,
+  welcome,
+  footer,
+}: {
+  chatId?: string
+  welcome?: React.ReactNode
+  footer?: React.ReactNode
+}) {
   const [messages, setMessages] = useState<Message[]>([])
   const [input, setInput] = useState("")
   const [isGenerating, setIsGenerating] = useState(false)
   const chatIdRef = useRef(chatId ?? null)
   const controllerRef = useRef<AbortController | null>(null)
 
-  const atBottomRef = useRef(true)
-  const boxRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => () => controllerRef.current?.abort(), [])
-
-  // The page scrolls, so track whether the reader is at the bottom. New
-  // messages only pull the page down when they were.
-  useEffect(() => {
-    const onScroll = () => {
-      const { scrollHeight } = document.documentElement
-      atBottomRef.current =
-        window.innerHeight + window.scrollY >= scrollHeight - 80
-    }
-    window.addEventListener("scroll", onScroll, { passive: true })
-    return () => window.removeEventListener("scroll", onScroll)
-  }, [])
-
-  // Follow every height change (new messages, streamed text, the typing
-  // indicator) while the reader is at the bottom.
-  useEffect(() => {
-    const box = boxRef.current
-    if (!box) return
-    const observer = new ResizeObserver(() => {
-      if (atBottomRef.current) {
-        window.scrollTo({ top: document.documentElement.scrollHeight })
-      }
-    })
-    observer.observe(box)
-    return () => observer.disconnect()
-  }, [])
 
   async function request(history: Message[]) {
     const id = chatIdRef.current
@@ -533,8 +513,6 @@ export function ChatSession({ chatId }: { chatId?: string }) {
       ...messages,
       { id: crypto.randomUUID(), role: "user", content },
     ]
-    // Sending always brings the reader to the latest message.
-    atBottomRef.current = true
     setMessages(history)
     setInput("")
     void request(history)
@@ -547,13 +525,10 @@ export function ChatSession({ chatId }: { chatId?: string }) {
   }
 
   return (
-    <div
-      ref={boxRef}
-      className="-mb-4 flex min-h-[calc(100vh-1rem)] flex-col rounded-t-xl border border-b-0 bg-card"
-    >
+    <div className="flex h-full min-h-0 flex-col">
       <Chat
         className="flex-1"
-        welcome={<Welcome />}
+        welcome={welcome ?? <Welcome />}
         messages={messages}
         setMessages={setMessages}
         input={input}
@@ -561,6 +536,7 @@ export function ChatSession({ chatId }: { chatId?: string }) {
         handleSubmit={handleSubmit}
         isGenerating={isGenerating}
         stop={stop}
+        footer={footer}
       />
     </div>
   )

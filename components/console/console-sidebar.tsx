@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   Compass,
-  Home,
+  LayoutDashboard,
   Library,
   LayoutGrid,
   Settings,
@@ -14,7 +14,7 @@ import { ProfileBar } from "@/components/shared/console";
 import { cn } from "@/lib/utils";
 
 const items: { href: string; label: string; icon: LucideIcon }[] = [
-  { href: "/console/home", label: "Home", icon: Home },
+  { href: "/console/home", label: "Home", icon: LayoutDashboard },
   { href: "/console/spaces", label: "Spaces", icon: LayoutGrid },
   { href: "/console/library", label: "Library", icon: Library },
   { href: "/console/discover", label: "Discover", icon: Compass },
@@ -26,7 +26,7 @@ export function ConsoleSidebar() {
 
   return (
     <aside className="hidden w-60 shrink-0 flex-col border-r md:flex">
-      <div className="flex h-14 items-center border-b px-6">
+      <div className="flex h-14 items-center px-6">
         <Link href="/console/home" className="text-lg font-semibold">
           Atlantis
         </Link>
