@@ -10,6 +10,7 @@ import {
   Settings,
   type LucideIcon,
 } from "lucide-react";
+import { ProfileBar } from "@/components/shared/console";
 import { cn } from "@/lib/utils";
 
 const items: { href: string; label: string; icon: LucideIcon }[] = [
@@ -24,8 +25,13 @@ export function ConsoleSidebar() {
   const pathname = usePathname();
 
   return (
-    <aside className="hidden w-60 shrink-0 border-r md:block">
-      <nav className="flex flex-col gap-1 p-4 text-sm">
+    <aside className="hidden w-60 shrink-0 flex-col border-r md:flex">
+      <div className="flex h-14 items-center border-b px-6">
+        <Link href="/console/home" className="text-lg font-semibold">
+          Atlantis
+        </Link>
+      </div>
+      <nav className="flex flex-1 flex-col gap-1 p-4 text-sm">
         {items.map(({ href, label, icon: Icon }) => (
           <Link
             key={href}
@@ -41,6 +47,7 @@ export function ConsoleSidebar() {
           </Link>
         ))}
       </nav>
+      <ProfileBar />
     </aside>
   );
 }
