@@ -15,3 +15,12 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
 
 <!-- END:nextjs-agent-upgrade -->
+
+## Project notes
+
+- Stack: Next.js 16 (App Router), React 19, Tailwind CSS 4, shadcn/ui (base-nova), lucide-react. Use Node 22 or 24.
+- Import alias: `@/*` maps to the repo root.
+- `components/app`: public layout. `components/console`: console layout. `components/pages/<area>/<page>`: page sections. `components/ui`: shadcn components.
+- Console routes live in `app/console/*`. `app/console/layout.tsx` wraps them in `ConsoleLayout`.
+- Before finishing a change, run `npm run lint` and `npx tsc --noEmit`.
+- Only change what the user asked for. Do not wire components into routes unless asked.
