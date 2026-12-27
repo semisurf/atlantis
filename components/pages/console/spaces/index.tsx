@@ -4,24 +4,7 @@ import { useState } from "react";
 import { CreateSpaceDialog } from "./create-space-dialog";
 import { SpaceCard, type Space } from "./space-card";
 
-const initialSpaces: Space[] = [
-  {
-    id: "1",
-    name: "Market research",
-    description: "Competitor analysis and industry reports.",
-    conversations: 12,
-    sources: 8,
-    agents: 2,
-  },
-  {
-    id: "2",
-    name: "Product ideas",
-    description: "Notes and conversations on upcoming features.",
-    conversations: 5,
-    sources: 3,
-    agents: 1,
-  },
-];
+const initialSpaces: Space[] = [];
 
 export function SpacesPage() {
   const [spaces, setSpaces] = useState(initialSpaces);
@@ -46,11 +29,15 @@ export function SpacesPage() {
           }
         />
       </div>
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {spaces.map((space) => (
-          <SpaceCard key={space.id} space={space} />
-        ))}
-      </div>
+      {spaces.length === 0 ? (
+        <p className="text-sm text-muted-foreground">No spaces yet.</p>
+      ) : (
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {spaces.map((space) => (
+            <SpaceCard key={space.id} space={space} />
+          ))}
+        </div>
+      )}
     </div>
   );
 }

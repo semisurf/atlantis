@@ -6,12 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ThreadList, type Thread } from "./thread-list";
 
-const initialThreads: Thread[] = [
-  { id: "1", title: "How do solid-state batteries work?", date: "Today", kind: "thread" },
-  { id: "2", title: "Best practices for RAG pipelines", date: "Yesterday", kind: "thread" },
-  { id: "3", title: "State of open-source LLMs 2025", date: "Last week", kind: "research" },
-  { id: "4", title: "Next.js caching guide", date: "Last month", kind: "bookmark" },
-];
+const initialThreads: Thread[] = [];
 
 const tabs = [
   { value: "threads", label: "Threads", kind: "thread" },
