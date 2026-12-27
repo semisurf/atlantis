@@ -1,3 +1,5 @@
-export default function DiscoverPage() {
-  return <h1 className="text-2xl font-semibold">Discover</h1>;
+import { DiscoverPage } from "@/components/pages/console/discover";
+
+export default function Page() {
+  return <DiscoverPage />;
 }

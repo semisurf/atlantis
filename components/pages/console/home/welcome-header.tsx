@@ -1,10 +1,12 @@
 export function WelcomeHeader() {
   return (
-    <div className="space-y-1">
-      <h1 className="text-2xl font-semibold">Welcome back</h1>
-      <p className="text-sm text-muted-foreground">
-        Pick up where you left off.
+    <div className="space-y-2 text-center">
+      <p className="text-sm font-medium tracking-widest text-muted-foreground uppercase">
+        Atlantis
       </p>
+      <h1 className="text-3xl font-semibold tracking-tight">
+        What do you want to know?
+      </h1>
     </div>
   );
 }

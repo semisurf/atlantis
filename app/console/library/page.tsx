@@ -1,3 +1,5 @@
-export default function LibraryPage() {
-  return <h1 className="text-2xl font-semibold">Library</h1>;
+import { LibraryPage } from "@/components/pages/console/library";
+
+export default function Page() {
+  return <LibraryPage />;
 }

@@ -1,3 +1,5 @@
-export default function HomePage() {
-  return <h1 className="text-2xl font-semibold">Home</h1>;
+import { HomePage } from "@/components/pages/console/home";
+
+export default function Page() {
+  return <HomePage />;
 }

@@ -1,26 +1,56 @@
-import Link from "next/link";
-import { Compass, LayoutGrid, Library } from "lucide-react";
-import { Card, CardContent } from "@/components/ui/card";
+"use client";
 
-const actions = [
-  { href: "/console/spaces", label: "Spaces", icon: LayoutGrid },
-  { href: "/console/library", label: "Library", icon: Library },
-  { href: "/console/discover", label: "Discover", icon: Compass },
+import { Bot, Search, Telescope, type LucideIcon } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
+
+export type SearchMode = "search" | "research" | "agentic";
+
+const actions: {
+  mode: SearchMode;
+  label: string;
+  hint: string;
+  icon: LucideIcon;
+}[] = [
+  { mode: "search", label: "Search", hint: "Quick answers with sources", icon: Search },
+  { mode: "research", label: "Deep research", hint: "In-depth, multi-step reports", icon: Telescope },
+  { mode: "agentic", label: "Agentic", hint: "Let agents explore for you", icon: Bot },
 ];
 
-export function QuickActions() {
+export function QuickActions({
+  value,
+  onChange,
+}: {
+  value: SearchMode;
+  onChange: (mode: SearchMode) => void;
+}) {
   return (
-    <div className="grid gap-4 sm:grid-cols-3">
-      {actions.map(({ href, label, icon: Icon }) => (
-        <Link key={href} href={href}>
-          <Card className="transition-colors hover:bg-muted">
-            <CardContent className="flex items-center gap-3">
-              <Icon className="size-5" />
-              <span className="font-medium">{label}</span>
-            </CardContent>
-          </Card>
-        </Link>
-      ))}
-    </div>
+    <TooltipProvider>
+      <div className="flex flex-wrap justify-center gap-2">
+        {actions.map(({ mode, label, hint, icon: Icon }) => (
+          <Tooltip key={mode}>
+            <TooltipTrigger
+              render={
+                <Button
+                  type="button"
+                  variant={value === mode ? "secondary" : "outline"}
+                  aria-pressed={value === mode}
+                  onClick={() => onChange(mode)}
+                />
+              }
+            >
+              <Icon />
+              {label}
+            </TooltipTrigger>
+            <TooltipContent>{hint}</TooltipContent>
+          </Tooltip>
+        ))}
+      </div>
+    </TooltipProvider>
   );
 }

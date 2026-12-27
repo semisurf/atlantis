@@ -1,18 +1,35 @@
-import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import {
+  Card,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
 
-export function StoryCard({
-  title,
-  description,
-}: {
+export type Story = {
+  id: string;
   title: string;
-  description?: string;
-}) {
+  description: string;
+  category: string;
+};
+
+export function StoryCard({ story }: { story: Story }) {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>{title}</CardTitle>
-        {description ? <CardDescription>{description}</CardDescription> : null}
+        <Badge variant="secondary" className="w-fit">
+          {story.category}
+        </Badge>
+        <CardTitle>{story.title}</CardTitle>
+        <CardDescription>{story.description}</CardDescription>
       </CardHeader>
+      <CardFooter>
+        <Button variant="outline" size="sm">
+          Explore
+        </Button>
+      </CardFooter>
     </Card>
   );
 }
